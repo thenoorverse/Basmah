@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>بصمة ابنتي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#1E2A3D;
+    --ink-soft:#5B6B82;
+    --bg:#FAFBFF;
+    --paper:#FFFFFF;
+    --blue:#3E5CA8;
+    --blue-deep:#2B3F7A;
+    --turquoise:#2FA9A2;
+    --violet:#8177C9;
+    --violet-soft:#EFEDFB;
+    --blue-soft:#EAF0FB;
+    --turq-soft:#E6F7F5;
+    --line:#E6E9F2;
+    --amber:#E0A24B;
+    --coral:#E0765F;
+    --green:#3FA987;
+    --shadow: 0 10px 30px -12px rgba(43,63,122,.18);
+    --radius: 22px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Cairo', sans-serif;
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(129,119,201,.10), transparent 60%),
+      radial-gradient(1000px 500px at -10% 110%, rgba(47,169,162,.10), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    direction:rtl;
+    min-height:100vh;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:'Tajawal', sans-serif;}
+  button{font-family:inherit; cursor:pointer;}
+  .app{max-width:640px; margin:0 auto; min-height:100vh; padding:22px 18px 60px; display:flex; flex-direction:column;}
+  ::selection{background:var(--violet-soft);}
+
+  /* ---- Mark / signature motif: fingerprint-flower rings ---- */
+  .mark{width:1em; height:1em; display:inline-block; vertical-align:-0.12em;}
+  .mark svg{width:100%; height:100%; display:block;}
+  .rings{position:relative; width:120px; height:120px; margin:0 auto 18px;}
+  .rings svg{width:100%; height:100%;}
+  @keyframes ringGrow{ from{stroke-dashoffset: var(--len);} to{stroke-dashoffset:0;} }
+
+  /* ---- Header / progress ---- */
+  .topbar{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px;}
+  .brandmini{display:flex; align-items:center; gap:8px; font-family:'Tajawal',sans-serif; font-weight:800; color:var(--blue-deep); font-size:15px;}
+  .qcounter{font-size:13px; color:var(--ink-soft); font-weight:600; white-space:nowrap;}
+  .progress-track{height:8px; border-radius:99px; background:var(--line); overflow:hidden; margin-bottom:26px;}
+  .progress-fill{height:100%; border-radius:99px; background:linear-gradient(90deg, var(--blue), var(--turquoise)); transition:width .5s cubic-bezier(.4,0,.2,1);}
+
+  /* ---- Cards / screens ---- */
+  .screen{animation:riseIn .5s cubic-bezier(.16,1,.3,1); flex:1; display:flex; flex-direction:column;}
+  @keyframes riseIn{ from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);} }
+  .card{background:var(--paper); border-radius:var(--radius); box-shadow:var(--shadow); padding:28px 24px; border:1px solid var(--line);}
+
+  /* Welcome */
+  .welcome-hero{text-align:center; padding-top:8px;}
+  .eyebrow{display:inline-block; font-size:12.5px; font-weight:700; color:var(--turquoise); background:var(--turq-soft); padding:6px 14px; border-radius:99px; letter-spacing:.3px; margin-bottom:18px;}
+  .title-xl{font-size:clamp(30px,7vw,40px); font-weight:900; color:var(--blue-deep); line-height:1.25; margin-bottom:10px;}
+  .subtitle{font-size:16px; color:var(--ink-soft); font-weight:500; margin-bottom:28px;}
+  .lead-text{font-size:16px; color:var(--ink); background:var(--blue-soft); border-radius:18px; padding:20px; margin-bottom:14px; text-align:right;}
+  .lead-text b{color:var(--blue-deep);}
+  .hint-row{display:flex; align-items:center; gap:8px; justify-content:center; color:var(--ink-soft); font-size:13.5px; margin-bottom:30px;}
+  .dot-sep{width:4px; height:4px; border-radius:99px; background:var(--ink-soft); opacity:.5;}
+
+  .domains-preview{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:30px;}
+  .dprev{background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:14px 12px; text-align:center;}
+  .dprev .ic{font-size:22px; display:block; margin-bottom:6px;}
+  .dprev .lb{font-size:12.5px; font-weight:700; color:var(--ink-soft);}
+
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; padding:17px 20px; border:none; border-radius:16px;
+    font-weight:800; font-size:16px; font-family:'Tajawal',sans-serif;
+    background:linear-gradient(90deg, var(--blue), var(--turquoise)); color:#fff;
+    box-shadow:0 8px 20px -6px rgba(62,92,168,.5);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:active{transform:scale(.98);}
+  .btn:disabled{opacity:.4; box-shadow:none;}
+  .btn-outline{
+    background:transparent; color:var(--blue-deep); border:1.5px solid var(--line);
+    box-shadow:none; font-weight:700;
+  }
+  .btn-ghost{background:transparent; color:var(--ink-soft); box-shadow:none; font-weight:600; font-size:14.5px; padding:12px;}
+  .btn-row{display:flex; gap:10px; margin-top:18px;}
+  .btn-row .btn{flex:1;}
+
+  /* Form */
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-size:13.5px; font-weight:700; color:var(--blue-deep); margin-bottom:7px;}
+  .field .opt{font-weight:500; color:var(--ink-soft); font-size:12px;}
+  .field input, .field select, .field textarea{
+    width:100%; padding:13px 14px; border:1.5px solid var(--line); border-radius:12px;
+    font-family:'Cairo',sans-serif; font-size:15px; background:#fff; color:var(--ink);
+    transition:border-color .15s ease;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{outline:none; border-color:var(--turquoise);}
+  .field textarea{resize:vertical; min-height:70px;}
+
+  /* Section intro (between domains) */
+  .section-intro{text-align:center; padding:40px 10px;}
+  .section-intro .ic{font-size:54px; display:block; margin-bottom:14px;}
+  .section-intro h2{font-size:22px; color:var(--blue-deep); margin-bottom:8px;}
+  .section-intro p{color:var(--ink-soft); font-size:15px;}
+
+  /* Question screen */
+  .domain-tag{display:flex; align-items:center; gap:8px; margin-bottom:16px;}
+  .domain-tag .ic{font-size:20px;}
+  .domain-tag .lb{font-size:13px; font-weight:700; color:var(--violet);}
+  .question-text{font-size:20px; font-weight:700; color:var(--ink); margin-bottom:24px; line-height:1.6;}
+  .options{display:flex; flex-direction:column; gap:10px;}
+  .opt-card{
+    display:flex; align-items:flex-start; gap:12px; text-align:right;
+    padding:15px 16px; border-radius:16px; border:1.8px solid var(--line); background:#fff;
+    transition:all .15s ease;
+  }
+  .opt-card .em{font-size:20px; line-height:1.4;}
+  .opt-card .tx{flex:1;}
+  .opt-card .tx .lb{font-weight:700; font-size:15px; color:var(--ink); display:block;}
+  .opt-card .tx .ds{font-size:12.5px; color:var(--ink-soft); margin-top:2px; display:block;}
+  .opt-card.selected{border-color:var(--turquoise); background:var(--turq-soft); box-shadow:0 4px 14px -6px rgba(47,169,162,.4);}
+  .opt-card.unknown{opacity:.85;}
+
+  .note-box{background:var(--violet-soft); border-radius:14px; padding:14px 16px; font-size:13px; color:#584F91; margin-top:18px; line-height:1.6;}
+
+  /* Completion */
+  .complete-wrap{text-align:center; padding:20px 6px;}
+  .complete-wrap .big-ic{font-size:60px; margin-bottom:16px;}
+  .complete-wrap h2{font-size:24px; color:var(--blue-deep); margin-bottom:12px;}
+  .complete-wrap p{color:var(--ink-soft); font-size:15px; margin-bottom:24px;}
+  .completion-meter{display:inline-flex; align-items:center; gap:8px; background:var(--blue-soft); color:var(--blue-deep); font-weight:700; font-size:13.5px; padding:8px 16px; border-radius:99px; margin-bottom:26px;}
+
+  .privacy-note{display:flex; gap:10px; align-items:flex-start; background:#FFF7EA; border:1px solid #F3E3C2; border-radius:14px; padding:14px 16px; font-size:13px; color:#7A5C1E; margin-bottom:20px; text-align:right;}
+
+  /* Review */
+  .review-item{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:13px 4px; border-bottom:1px solid var(--line);}
+  .review-item:last-child{border-bottom:none;}
+  .review-item .qn{font-size:13.5px; color:var(--ink); flex:1;}
+  .review-item .ans{font-size:12.5px; font-weight:700; padding:5px 10px; border-radius:99px; white-space:nowrap;}
+  .review-item button{background:none; border:none; color:var(--blue); font-size:12px; font-weight:700; text-decoration:underline; padding:4px;}
+  .review-domain-h{font-family:'Tajawal',sans-serif; font-weight:800; color:var(--violet); font-size:14px; margin:18px 0 6px; display:flex; align-items:center; gap:6px;}
+  .review-domain-h:first-child{margin-top:0;}
+
+  .toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--blue-deep); color:#fff; padding:12px 22px; border-radius:99px; font-size:13.5px; font-weight:600; box-shadow:var(--shadow); z-index:999; opacity:0; pointer-events:none; transition:opacity .3s ease, bottom .3s ease;}
+  .toast.show{opacity:1; bottom:34px;}
+
+  .loading-overlay{position:fixed; inset:0; background:rgba(30,42,61,.55); backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; z-index:1000; opacity:0; pointer-events:none; transition:opacity .25s ease;}
+  .loading-overlay.show{opacity:1; pointer-events:all;}
+  .loading-card{background:#fff; border-radius:20px; padding:30px 34px; text-align:center; box-shadow:var(--shadow); max-width:280px;}
+  .spinner{width:42px; height:42px; margin:0 auto 14px; border:4px solid var(--blue-soft); border-top-color:var(--blue); border-radius:50%; animation:spin 1s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading-card p{font-size:14px; color:var(--ink-soft); font-weight:600;}
+
+  @media (max-width:380px){
+    .title-xl{font-size:27px;}
+    .card{padding:22px 18px;}
+  }
+
+  /* ================= PDF REPORT (off-screen render source) ================= */
+  #reportSource{position:fixed; top:0; left:-99999px; width:0; height:0; overflow:hidden;}
+  .rpage{
+    width:794px; height:1123px; background:#fff; position:relative; overflow:hidden;
+    font-family:'Cairo',sans-serif; direction:rtl; color:var(--ink);
+    padding:56px 60px; display:flex; flex-direction:column;
+  }
+  .rpage .rfoot{position:absolute; bottom:30px; right:60px; left:60px; display:flex; justify-content:space-between; font-size:11px; color:#9AA5B5; border-top:1px solid var(--line); padding-top:10px;}
+  .rcover{align-items:center; justify-content:center; text-align:center;
+    background:linear-gradient(160deg, var(--blue-deep) 0%, var(--blue) 45%, var(--turquoise) 100%); color:#fff;}
+  .rcover .rings-cover{width:150px; height:150px; margin-bottom:26px; opacity:.95;}
+  .rcover .rtitle{font-family:'Tajawal',sans-serif; font-size:46px; font-weight:900; margin-bottom:10px;}
+  .rcover .rsub{font-size:18px; font-weight:500; opacity:.92; margin-bottom:60px;}
+  .rcover .rmeta{background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.3); border-radius:18px; padding:26px 34px; width:100%; max-width:440px;}
+  .rcover .rmeta-row{display:flex; justify-content:space-between; padding:9px 0; font-size:15px; border-bottom:1px solid rgba(255,255,255,.2);}
+  .rcover .rmeta-row:last-child{border-bottom:none;}
+  .rcover .rmeta-row .k{opacity:.8;}
+  .rcover .rmeta-row .v{font-weight:700;}
+  .rcover .rfootnote{margin-top:50px; font-size:13px; opacity:.8; letter-spacing:.3px;}
+
+  .rheader{display:flex; align-items:center; gap:12px; margin-bottom:30px; padding-bottom:18px; border-bottom:2px solid var(--blue-soft);}
+  .rheader .ic{font-size:30px;}
+  .rheader h2{font-family:'Tajawal',sans-serif; font-size:24px; color:var(--blue-deep); font-weight:800;}
+  .rheader .sub{font-size:13px; color:var(--ink-soft); margin-top:2px;}
+
+  .rbody-text{font-size:15px; line-height:1.9; color:#3A445A;}
+  .rbox{background:var(--blue-soft); border-radius:16px; padding:20px 22px; font-size:14.5px; line-height:1.85; color:#2B3F5C; margin-top:18px;}
+
+  .overall-gauge{display:flex; align-items:center; gap:26px; background:linear-gradient(135deg, var(--blue-soft), var(--turq-soft)); border-radius:20px; padding:26px 28px; margin-bottom:22px;}
+  .overall-gauge .num{font-family:'Tajawal',sans-serif; font-size:52px; font-weight:900; color:var(--blue-deep); white-space:nowrap;}
+  .overall-gauge .lbl{font-size:14px; font-weight:700; color:var(--ink-soft);}
+  .overall-gauge .lvl{display:inline-block; margin-top:6px; font-size:13px; font-weight:800; padding:5px 14px; border-radius:99px;}
+
+  .domain-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .dcard{border:1.5px solid var(--line); border-radius:16px; padding:16px 18px;}
+  .dcard .dh{display:flex; align-items:center; gap:8px; margin-bottom:10px;}
+  .dcard .dh .ic{font-size:20px;}
+  .dcard .dh .nm{font-family:'Tajawal',sans-serif; font-weight:800; font-size:14.5px; color:var(--ink);}
+  .dcard .pct{font-family:'Tajawal',sans-serif; font-size:28px; font-weight:900; color:var(--blue-deep);}
+  .bar-track{height:8px; background:var(--line); border-radius:99px; overflow:hidden; margin:8px 0;}
+  .bar-fill{height:100%; border-radius:99px; background:linear-gradient(90deg, var(--blue), var(--turquoise));}
+  .lvl-tag{display:inline-block; font-size:11.5px; font-weight:800; padding:4px 11px; border-radius:99px;}
+
+  table.rtable{width:100%; border-collapse:collapse; margin-top:6px;}
+  table.rtable th{background:var(--blue-soft); color:var(--blue-deep); font-family:'Tajawal',sans-serif; font-weight:800; font-size:13px; padding:11px 12px; text-align:right;}
+  table.rtable td{padding:11px 12px; font-size:13px; border-bottom:1px solid var(--line); vertical-align:top; color:#3A445A;}
+  table.rtable tr:last-child td{border-bottom:none;}
+
+  .strength-list, .priority-list{list-style:none; margin-top:14px;}
+  .strength-list li, .priority-list li{display:flex; align-items:flex-start; gap:12px; padding:13px 4px; border-bottom:1px solid var(--line); font-size:14.5px;}
+  .strength-list li .num, .priority-list li .num{flex-shrink:0; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; font-family:'Tajawal',sans-serif;}
+  .strength-list li .num{background:#E5F6EE; color:var(--green);}
+  .priority-list li .num{background:#FBEDE8; color:var(--coral);}
+
+  .closing-wrap{align-items:center; text-align:center; justify-content:center; background:linear-gradient(180deg,#fff, var(--blue-soft));}
+  .closing-wrap .ic{font-size:52px; margin-bottom:20px;}
+  .closing-wrap h2{font-family:'Tajawal',sans-serif; font-size:26px; color:var(--blue-deep); margin-bottom:16px;}
+  .closing-wrap p{font-size:15px; color:var(--ink-soft); max-width:520px; margin-bottom:40px; line-height:1.9;}
+  .signrow{display:grid; grid-template-columns:1fr 1fr; gap:20px; width:100%; max-width:520px; margin-top:20px;}
+  .signbox{border-top:1.5px solid var(--line); padding-top:10px; font-size:12.5px; color:var(--ink-soft); text-align:right;}
+  .signbox b{display:block; color:var(--ink); font-size:14px; margin-bottom:2px;}
+</style>
+</head>
+<body>
+
+<div id="app" class="app"></div>
+<div id="toast" class="toast"></div>
+<div id="loadingOverlay" class="loading-overlay">
+  <div class="loading-card">
+    <div class="spinner"></div>
+    <p id="loadingText">جارٍ إعداد التقرير...</p>
+  </div>
+</div>
+
+<!-- Off-screen report render target -->
+<div id="reportSource"></div>
+
+<script>
+/* ============================= DATA ============================= */
+const DOMAINS = {
+  1:{name:"الأداء الأكاديمي", icon:"📚", range:[1,10], color:"#3E5CA8"},
+  2:{name:"النفسي والاجتماعي", icon:"🧠", range:[11,17], color:"#8177C9"},
+  3:{name:"الصحي والوظيفي", icon:"🩺", range:[18,22], color:"#2FA9A2"},
+  4:{name:"الاستقلالية والمهارات المدرسية", icon:"🌱", range:[23,27], color:"#3FA987"}
+};
+
+const QUESTIONS = [
+  {id:1, domain:1, text:"تتعرف على اسمها عند رؤيته مكتوبًا."},
+  {id:2, domain:1, text:"تتعرف على الحروف التي سبق تعلمها."},
+  {id:3, domain:1, text:"تقرأ كلمات مألوفة."},
+  {id:4, domain:1, text:"تفهم جملة أو تعليمات مكتوبة بسيطة."},
+  {id:5, domain:1, text:"تكتب اسمها."},
+  {id:6, domain:1, text:"تنسخ كلمات أو جمل قصيرة."},
+  {id:7, domain:1, text:"تتعرف على الأعداد."},
+  {id:8, domain:1, text:"تعد الأشياء بصورة صحيحة."},
+  {id:9, domain:1, text:"تجري عمليات حسابية بسيطة ضمن مستواها."},
+  {id:10, domain:1, text:"تستخدم مهارات الرياضيات في موقف حياتي بسيط."},
+  {id:11, domain:2, text:"تتواصل مع الآخرين بطريقة مناسبة."},
+  {id:12, domain:2, text:"تعبر عن احتياجاتها ورغباتها."},
+  {id:13, domain:2, text:"تتقبل التغيير في الروتين."},
+  {id:14, domain:2, text:"تستطيع الانتظار وتحمل تأجيل رغبتها."},
+  {id:15, domain:2, text:"تتعامل مع الإحباط بطريقة مناسبة لعمرها وقدراتها."},
+  {id:16, domain:2, text:"تطلب المساعدة عند الحاجة."},
+  {id:17, domain:2, text:"تشارك في نشاط جماعي."},
+  {id:18, domain:3, text:"تستطيع متابعة المواد التعليمية بصريًا بصورة مناسبة."},
+  {id:19, domain:3, text:"تستطيع سماع التعليمات والاستجابة لها."},
+  {id:20, domain:3, text:"تتحرك داخل المدرسة بصورة آمنة ومناسبة."},
+  {id:21, domain:3, text:"تستطيع المحافظة على احتياجاتها الشخصية الأساسية."},
+  {id:22, domain:3, text:"تظهر عليها علامات تعب أو ألم تؤثر في تعلمها بشكل متكرر."},
+  {id:23, domain:4, text:"تحضر أدواتها وتعرف أين تضعها."},
+  {id:24, domain:4, text:"تبدأ المهمة بعد إعطائها التعليمات."},
+  {id:25, domain:4, text:"تستمر في المهمة حتى تنتهي منها."},
+  {id:26, domain:4, text:"تنفذ تعليمات مكونة من خطوة أو أكثر."},
+  {id:27, domain:4, text:"تؤدي المهام اليومية المعتادة باستقلالية."}
+];
+
+const OPTIONS = [
+  {value:4, key:'independent', em:'🟢', label:'تؤديها باستقلالية', desc:'تقوم بالمهارة وحدها دون مساعدة.'},
+  {value:3, key:'guided', em:'🟡', label:'بتوجيه بسيط', desc:'تحتاج إلى تذكير أو توجيه بسيط.'},
+  {value:2, key:'assisted', em:'🟠', label:'بمساعدة', desc:'تحتاج إلى مساعدة أثناء أداء المهارة.'},
+  {value:1, key:'notPerforming', em:'🔴', label:'لا تؤديها حاليًا', desc:'لم تتمكن من أداء المهارة حتى مع المساعدة.'},
+  {value:null, key:'unknown', em:'⚪', label:'لا أعرف / لم ألاحظ', desc:'', unknown:true}
+];
+
+const SECTION_BREAK_AFTER = 10; // interstitial shown after Q10 (index 9)
+
+/* ============================= STATE ============================= */
+let state = {
+  screen:'welcome', // welcome | studentForm | sectionIntro | question | complete | review
+  qIndex:0,          // 0-based index into QUESTIONS for current question
+  pendingSectionIntro:null,
+  student:{name:'', grade:'', parentName:'', relation:'', notes:''},
+  answers:{}         // {questionId: value|null}   value undefined = unanswered
+};
+
+function fmtDate(){
+  const d = new Date();
+  return d.toLocaleDateString('ar-SA-u-ca-gregory', {year:'numeric', month:'long', day:'numeric'});
+}
+function hijriYearLabel(){
+  const y = new Date().getFullYear();
+  return `${y} - ${y+1} م`;
+}
+
+/* ============================= HELPERS ============================= */
+function el(html){ const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstElementChild; }
+function showToast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(showToast._h); showToast._h=setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function ringsSVG(size=120, stroke=8){
+  // fingerprint / flower hybrid signature mark
+  return `<svg viewBox="0 0 120 120" fill="none">
+    <circle cx="60" cy="60" r="52" stroke="url(#g1)" stroke-width="${stroke*0.55}" stroke-dasharray="6 10" stroke-linecap="round"/>
+    <circle cx="60" cy="60" r="38" stroke="url(#g2)" stroke-width="${stroke*0.7}" stroke-linecap="round" stroke-dasharray="150 40"/>
+    <circle cx="60" cy="60" r="24" stroke="url(#g3)" stroke-width="${stroke*0.8}" stroke-linecap="round"/>
+    <circle cx="60" cy="60" r="8" fill="url(#g3)"/>
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="120" y2="120"><stop stop-color="#3E5CA8"/><stop offset="1" stop-color="#8177C9"/></linearGradient>
+      <linearGradient id="g2" x1="0" y1="0" x2="120" y2="120"><stop stop-color="#8177C9"/><stop offset="1" stop-color="#2FA9A2"/></linearGradient>
+      <linearGradient id="g3" x1="0" y1="0" x2="120" y2="120"><stop stop-color="#2FA9A2"/><stop offset="1" stop-color="#3E5CA8"/></linearGradient>
+    </defs>
+  </svg>`;
+}
+
+/* ============================= SCORING ============================= */
+function scoreForRange(range){
+  let sum=0, maxSum=0, answered=0, unknown=0, total=range[1]-range[0]+1;
+  for(let id=range[0]; id<=range[1]; id++){
+    const v = state.answers[id];
+    if(v===undefined) continue;
+    if(v===null){ unknown++; continue; }
+    sum += v; maxSum += 4; answered++;
+  }
+  const pct = answered>0 ? Math.round((sum/maxSum)*100) : null;
+  const insufficientData = answered < Math.ceil(total*0.4); // fewer than 40% scorable answers
+  return {sum, maxSum, answered, unknown, total, pct, insufficientData};
+}
+function levelForPct(pct){
+  if(pct===null) return {label:'بيانات غير كافية', tone:'#9AA5B5', bg:'#F1F3F8'};
+  if(pct>=90) return {label:'استقلالية عالية', tone:'#1F8A63', bg:'#E5F6EE'};
+  if(pct>=70) return {label:'يؤدى بتوجيه', tone:'#3E5CA8', bg:'#EAF0FB'};
+  if(pct>=50) return {label:'يحتاج إلى دعم', tone:'#C07C1E', bg:'#FDF3E2'};
+  return {label:'يحتاج إلى دعم مكثف', tone:'#C0503B', bg:'#FBEDE8'};
+}
+function overallScore(){ return scoreForRange([1,27]); }
+function domainScore(dNum){ return scoreForRange(DOMAINS[dNum].range); }
+
+function completionCount(){
+  const answered = Object.keys(state.answers).filter(k=>state.answers[k]!==undefined).length;
+  return {answered, total: QUESTIONS.length};
+}
+
+function strengthsAndPriorities(){
+  const scored = QUESTIONS.map(q=>({...q, v: state.answers[q.id]})).filter(q=>q.v!==undefined && q.v!==null);
+  const strengths = [...scored].sort((a,b)=>b.v-a.v).filter(q=>q.v>=3).slice(0,5);
+  const priorities = [...scored].sort((a,b)=>a.v-b.v).filter(q=>q.v<=2).slice(0,5);
+  // fallback if not enough data
+  return {strengths, priorities};
+}
+
+/* ============================= RENDER ROUTER ============================= */
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  let node;
+  switch(state.screen){
+    case 'welcome': node = renderWelcome(); break;
+    case 'studentForm': node = renderStudentForm(); break;
+    case 'sectionIntro': node = renderSectionIntro(); break;
+    case 'question': node = renderQuestion(); break;
+    case 'complete': node = renderComplete(); break;
+    case 'review': node = renderReview(); break;
+    default: node = renderWelcome();
+  }
+  app.appendChild(node);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ---------- Welcome ---------- */
+function renderWelcome(){
+  const wrap = el(`<div class="screen">
+    <div class="card welcome-hero">
+      <div class="rings">${ringsSVG()}</div>
+      <span class="eyebrow">أداة تربوية أولية</span>
+      <h1 class="title-xl">🌷 بصمة ابنتي</h1>
+      <p class="subtitle">قياس خط الأساس للأداء الشامل</p>
+      <div class="lead-text">
+        نريد أن نتعرف على ابنتكم <b>كما هي الآن</b>؛<br>
+        ما الذي تتقنه؟ وما الذي تحتاج إلى دعمه؟
+        <br><br>
+        لا توجد إجابات صحيحة أو خاطئة. اختاروا الإجابة الأقرب إلى أدائها الفعلي في المنزل والحياة اليومية.
+      </div>
+      <div class="hint-row"><span>⏱️ حوالي 5–7 دقائق</span><span class="dot-sep"></span><span>27 فقرة</span></div>
+      <div class="domains-preview">
+        ${Object.values(DOMAINS).map(d=>`<div class="dprev"><span class="ic">${d.icon}</span><span class="lb">${d.name}</span></div>`).join('')}
+      </div>
+      <button class="btn" id="startBtn">ابدأ الرحلة ←</button>
+    </div>
+  </div>`);
+  wrap.querySelector('#startBtn').onclick = ()=>{ state.screen='studentForm'; render(); };
+  return wrap;
+}
+
+/* ---------- Student info form ---------- */
+function renderStudentForm(){
+  const s = state.student;
+  const wrap = el(`<div class="screen">
+    <div class="card">
+      <h2 style="font-size:20px;color:var(--blue-deep);margin-bottom:6px;">بيانات الطالبة</h2>
+      <p style="color:var(--ink-soft);font-size:13.5px;margin-bottom:22px;">لتوثيق التقرير — يمكن ترك أي حقل غير ضروري فارغًا.</p>
+      <div class="field"><label>اسم الطالبة</label><input id="f_name" type="text" value="${s.name}" placeholder="اسم الطالبة"></div>
+      <div class="field"><label>الصف</label><input id="f_grade" type="text" value="${s.grade}" placeholder="مثال: الصف الأول متوسط"></div>
+      <div class="field"><label>اسم ولي الأمر <span class="opt">(اختياري)</span></label><input id="f_parent" type="text" value="${s.parentName}" placeholder="اسم ولي الأمر"></div>
+      <div class="field"><label>صلة القرابة <span class="opt">(اختياري)</span></label><input id="f_relation" type="text" value="${s.relation}" placeholder="مثال: الأم / الأب / ولي الأمر"></div>
+      <div class="field"><label>ملاحظات إضافية <span class="opt">(اختياري)</span></label><textarea id="f_notes" placeholder="أي معلومة تودّون إضافتها">${s.notes}</textarea></div>
+      <div class="btn-row">
+        <button class="btn btn-outline" id="backBtn" style="flex:0 0 90px;">رجوع</button>
+        <button class="btn" id="nextBtn">ابدأ القياس</button>
+      </div>
+    </div>
+  </div>`);
+  wrap.querySelector('#backBtn').onclick = ()=>{ state.screen='welcome'; render(); };
+  wrap.querySelector('#nextBtn').onclick = ()=>{
+    state.student.name = wrap.querySelector('#f_name').value.trim();
+    state.student.grade = wrap.querySelector('#f_grade').value.trim();
+    state.student.parentName = wrap.querySelector('#f_parent').value.trim();
+    state.student.relation = wrap.querySelector('#f_relation').value.trim();
+    state.student.notes = wrap.querySelector('#f_notes').value.trim();
+    state.qIndex = 0;
+    state.screen = 'question';
+    render();
+  };
+  return wrap;
+}
+
+/* ---------- Section intro (interstitial) ---------- */
+const SECTION_MESSAGES = {
+  afterFirst: {icon:'🌟', title:'أحسنتم، انتهى قسم مهارات التعلم.', text:'ننتقل الآن إلى القسم التالي.'}
+};
+function renderSectionIntro(){
+  const msg = state.pendingSectionIntro;
+  const wrap = el(`<div class="screen">
+    <div class="card section-intro">
+      <span class="ic">${msg.icon}</span>
+      <h2>${msg.title}</h2>
+      <p>${msg.text}</p>
+      <button class="btn" id="contBtn" style="margin-top:26px;">متابعة →</button>
+    </div>
+  </div>`);
+  wrap.querySelector('#contBtn').onclick = ()=>{ state.screen='question'; render(); };
+  return wrap;
+}
+
+/* ---------- Question ---------- */
+function renderQuestion(){
+  const q = QUESTIONS[state.qIndex];
+  const d = DOMAINS[q.domain];
+  const total = QUESTIONS.length;
+  const pct = Math.round(((state.qIndex)/total)*100);
+  const selected = state.answers[q.id];
+
+  const wrap = el(`<div class="screen">
+    <div class="topbar">
+      <div class="brandmini">🌷 بصمة ابنتي</div>
+      <div class="qcounter">السؤال ${state.qIndex+1} من ${total}</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="card">
+      <div class="domain-tag"><span class="ic">${d.icon}</span><span class="lb">${d.name}</span></div>
+      <div class="question-text">${q.text}</div>
+      <div class="options">
+        ${OPTIONS.map(o=>`
+          <button class="opt-card ${o.unknown?'unknown':''} ${selected===o.value?'selected':''}" data-val="${o.value}">
+            <span class="em">${o.em}</span>
+            <span class="tx"><span class="lb">${o.label}</span>${o.desc?`<span class="ds">${o.desc}</span>`:''}</span>
+          </button>`).join('')}
+      </div>
+      ${q.id===22 ? `<div class="note-box">هذه الأسئلة تهدف إلى التعرف على العوامل التي قد تؤثر في التعلم، وليست أداة للتشخيص الطبي.</div>` : ''}
+      <div class="btn-row">
+        <button class="btn btn-outline" id="prevBtn" style="flex:0 0 100px;" ${state.qIndex===0?'disabled':''}>← السابق</button>
+        <button class="btn" id="nextBtn" ${selected===undefined?'disabled':''}>التالي →</button>
+      </div>
+    </div>
+  </div>`);
+
+  wrap.querySelectorAll('.opt-card').forEach(btn=>{
+    btn.onclick = ()=>{
+      const raw = btn.getAttribute('data-val');
+      state.answers[q.id] = raw==='null' ? null : Number(raw);
+      render();
+    };
+  });
+  wrap.querySelector('#prevBtn').onclick = ()=>{
+    if(state.qIndex===0) return;
+    state.qIndex--;
+    render();
+  };
+  wrap.querySelector('#nextBtn').onclick = ()=>{
+    if(state.answers[q.id]===undefined) return;
+    advanceFromQuestion();
+  };
+  return wrap;
+}
+
+function advanceFromQuestion(){
+  const isLast = state.qIndex === QUESTIONS.length-1;
+  const justFinishedFirstBlock = (state.qIndex+1) === SECTION_BREAK_AFTER;
+  if(isLast){
+    state.screen='complete'; render(); return;
+  }
+  state.qIndex++;
+  if(justFinishedFirstBlock){
+    state.pendingSectionIntro = SECTION_MESSAGES.afterFirst;
+    state.screen='sectionIntro';
+  } else {
+    state.screen='question';
+  }
+  render();
+}
+
+/* ---------- Completion ---------- */
+function renderComplete(){
+  const c = completionCount();
+  const wrap = el(`<div class="screen">
+    <div class="card complete-wrap">
+      <div class="big-ic">🎉</div>
+      <h2>اكتملت بصمة ابنتكم</h2>
+      <p>شكرًا لمشاركتكم. إجاباتكم تساعد المدرسة على تكوين صورة أولية عن أداء ابنتكم في بداية العام، وتحديد المجالات التي تحتاج إلى دعم واهتمام.</p>
+      <div class="completion-meter">✅ ${c.answered} / ${c.total} سؤالًا مكتملًا</div>
+      <div class="privacy-note">🔒 معلومات الطالبة سرية، وتُستخدم لأغراض تربوية مرتبطة بمتابعة تعلمها ودعمها داخل المدرسة.</div>
+      <button class="btn" id="pdfBtn">إصدار التقرير PDF</button>
+      <button class="btn btn-ghost" id="reviewBtn">مراجعة الإجابات</button>
+    </div>
+  </div>`);
+  wrap.querySelector('#pdfBtn').onclick = generatePDF;
+  wrap.querySelector('#reviewBtn').onclick = ()=>{ state.screen='review'; render(); };
+  return wrap;
+}
+
+/* ---------- Review ---------- */
+function renderReview(){
+  const c = completionCount();
+  let itemsHtml = '';
+  Object.entries(DOMAINS).forEach(([dNum, d])=>{
+    itemsHtml += `<div class="review-domain-h"><span>${d.icon}</span><span>${d.name}</span></div>`;
+    QUESTIONS.filter(q=>q.domain==dNum).forEach(q=>{
+      const v = state.answers[q.id];
+      const opt = OPTIONS.find(o=>o.value===v);
+      const shown = v===undefined ? '<span style="color:#C0503B;">لم تُجب</span>' : `${opt.em} ${opt.label}`;
+      const qNumber = QUESTIONS.findIndex(x=>x.id===q.id);
+      itemsHtml += `<div class="review-item">
+        <span class="qn">${q.text}</span>
+        <span class="ans">${shown}</span>
+        <button data-idx="${qNumber}">تعديل</button>
+      </div>`;
+    });
+  });
+  const wrap = el(`<div class="screen">
+    <div class="card">
+      <h2 style="font-size:19px;color:var(--blue-deep);margin-bottom:4px;">مراجعة الإجابات</h2>
+      <p style="color:var(--ink-soft);font-size:13px;margin-bottom:10px;">${c.answered} / ${c.total} سؤالًا مكتملًا</p>
+      ${itemsHtml}
+      <div class="btn-row">
+        <button class="btn btn-outline" id="backBtn">رجوع</button>
+        <button class="btn" id="pdfBtn2">إصدار التقرير PDF</button>
+      </div>
+    </div>
+  </div>`);
+  wrap.querySelectorAll('button[data-idx]').forEach(b=>{
+    b.onclick = ()=>{ state.qIndex = Number(b.getAttribute('data-idx')); state.screen='question'; render(); };
+  });
+  wrap.querySelector('#backBtn').onclick = ()=>{ state.screen='complete'; render(); };
+  wrap.querySelector('#pdfBtn2').onclick = generatePDF;
+  return wrap;
+}
+
+/* ============================= PDF REPORT BUILD ============================= */
+function levelChipHtml(lvl){
+  return `<span class="lvl-tag" style="background:${lvl.bg};color:${lvl.tone};">${lvl.label}</span>`;
+}
+
+function buildReportPages(){
+  const s = state.student;
+  const studentName = s.name || 'الطالبة';
+  const overall = overallScore();
+  const overallLvl = levelForPct(overall.pct);
+  const c = completionCount();
+  const {strengths, priorities} = strengthsAndPriorities();
+
+  const pages = [];
+
+  /* PAGE 1 — Cover */
+  pages.push(`<div class="rpage rcover">
+    <div class="rings-cover">${ringsSVGWhite()}</div>
+    <div class="rtitle">🌷 بصمة ابنتي</div>
+    <div class="rsub">قياس خط الأساس للأداء الشامل</div>
+    <div class="rmeta">
+      <div class="rmeta-row"><span class="k">اسم الطالبة</span><span class="v">${studentName}</span></div>
+      <div class="rmeta-row"><span class="k">الصف</span><span class="v">${s.grade || '—'}</span></div>
+      <div class="rmeta-row"><span class="k">العام الدراسي</span><span class="v">${hijriYearLabel()}</span></div>
+      <div class="rmeta-row"><span class="k">تاريخ القياس</span><span class="v">${fmtDate()}</span></div>
+    </div>
+    <div class="rfootnote">تقرير قياس أولي لأغراض تربوية</div>
+  </div>`);
+
+  /* PAGE 2 — About */
+  pages.push(`<div class="rpage">
+    <div class="rheader"><span class="ic">📘</span><div><h2>عن «بصمة ابنتي»</h2><div class="sub">نبذة عن أداة القياس</div></div></div>
+    <div class="rbody-text">
+      أداة تربوية أولية تهدف إلى التعرف على مستوى الأداء الحالي للطالبة في عدد من المجالات المرتبطة بالتعلم والاستقلالية والتفاعل الاجتماعي والوظيفي.
+      <br><br>
+      تُستخدم نتائج هذا القياس لتحديد نقطة البداية والأولويات التربوية، ولا تُعد أداة تشخيصية طبية أو نفسية.
+    </div>
+    <div class="rbox">
+      🧭 يغطي هذا التقرير أربعة مجالات رئيسية: الأداء الأكاديمي، النفسي والاجتماعي، الصحي والوظيفي، والاستقلالية والمهارات المدرسية — بناءً على ملاحظات الأسرة في المنزل والحياة اليومية.
+    </div>
+    ${reportFooter(2)}
+  </div>`);
+
+  /* PAGE 3 — Summary */
+  const domainCards = Object.entries(DOMAINS).map(([num,d])=>{
+    const sc = domainScore(num);
+    const lvl = levelForPct(sc.pct);
+    const pctDisplay = sc.insufficientData ? '—' : `${sc.pct}%`;
+    return `<div class="dcard">
+      <div class="dh"><span class="ic">${d.icon}</span><span class="nm">${d.name}</span></div>
+      <div class="pct">${pctDisplay}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${sc.insufficientData?0:sc.pct}%"></div></div>
+      ${sc.insufficientData ? `<span class="lvl-tag" style="background:#F1F3F8;color:#9AA5B5;">البيانات غير كافية للحساب الدقيق</span>` : levelChipHtml(lvl)}
+    </div>`;
+  }).join('');
+
+  pages.push(`<div class="rpage">
+    <div class="rheader"><span class="ic">📊</span><div><h2>الملخص العام</h2><div class="sub">المؤشر العام للأداء والمجالات الأربعة</div></div></div>
+    <div class="overall-gauge">
+      <div class="num">${overall.insufficientData ? '—' : overall.pct+'%'}</div>
+      <div>
+        <div class="lbl">المؤشر العام للأداء</div>
+        ${overall.insufficientData ? `<span class="lvl-tag" style="background:#F1F3F8;color:#9AA5B5;">البيانات غير كافية للحساب الدقيق</span>` : levelChipHtml(overallLvl)}
+      </div>
+    </div>
+    <div class="domain-grid">${domainCards}</div>
+    <div class="rbox" style="margin-top:20px;">✅ مؤشر اكتمال البيانات: <b>${c.answered} / ${c.total}</b> سؤالًا مكتملًا</div>
+    ${reportFooter(3)}
+  </div>`);
+
+  /* Detail pages per domain */
+  let pageNum = 4;
+  Object.entries(DOMAINS).forEach(([num, d])=>{
+    const rows = QUESTIONS.filter(q=>q.domain==num).map(q=>{
+      const v = state.answers[q.id];
+      const opt = OPTIONS.find(o=>o.value===v);
+      const lvlText = v===undefined ? 'لم تُجب' : `${opt.em} ${opt.label}`;
+      return `<tr><td>${q.text}</td><td style="white-space:nowrap;">${lvlText}</td><td>لم تتم إضافة ملاحظة</td></tr>`;
+    }).join('');
+    pages.push(`<div class="rpage">
+      <div class="rheader"><span class="ic">${d.icon}</span><div><h2>${d.name}</h2><div class="sub">تفصيل المهارات والمستويات</div></div></div>
+      <table class="rtable">
+        <thead><tr><th>المهارة</th><th>مستوى الأداء</th><th>الملاحظة</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      ${num==3 ? `<div class="rbox">هذه الأسئلة تهدف إلى التعرف على العوامل التي قد تؤثر في التعلم، وليست أداة للتشخيص الطبي.</div>` : ''}
+      ${reportFooter(pageNum)}
+    </div>`);
+    pageNum++;
+  });
+
+  /* Strengths page */
+  const strengthsHtml = strengths.length ? strengths.map((q,i)=>`<li><span class="num">${i+1}</span><span>${q.text}</span></li>`).join('')
+    : `<div class="rbox">لا توجد بيانات كافية لاستخراج نقاط القوة حاليًا.</div>`;
+  pages.push(`<div class="rpage">
+    <div class="rheader"><span class="ic">⭐</span><div><h2>نقاط القوة الحالية</h2><div class="sub">أعلى المهارات أداءً بحسب ملاحظات الأسرة</div></div></div>
+    <ul class="strength-list">${strengthsHtml}</ul>
+    ${reportFooter(pageNum++)}
+  </div>`);
+
+  /* Priorities page */
+  const prioritiesHtml = priorities.length ? priorities.map((q,i)=>`<li><span class="num">${i+1}</span><span>${q.text}</span></li>`).join('')
+    : `<div class="rbox">لا توجد بيانات كافية لاستخراج الأولويات التربوية حاليًا.</div>`;
+  pages.push(`<div class="rpage">
+    <div class="rheader"><span class="ic">🎯</span><div><h2>الأولويات المقترحة للدعم</h2><div class="sub">مجالات تحتاج إلى مزيد من الدعم التربوي</div></div></div>
+    <ul class="priority-list">${prioritiesHtml}</ul>
+    <div class="rbox">تُصاغ هذه الأولويات كفرص للدعم التربوي، ولا تمثل تشخيصًا أو حكمًا طبيًا.</div>
+    ${reportFooter(pageNum++)}
+  </div>`);
+
+  /* Closing page */
+  pages.push(`<div class="rpage closing-wrap">
+    <div class="ic">🌱</div>
+    <h2>من هنا تبدأ رحلة النمو</h2>
+    <p>هذا التقرير يمثل خط الأساس للطالبة في بداية العام الدراسي، ويمكن استخدامه لاحقًا للمقارنة مع قياسات المتابعة وقياس مقدار التقدم.</p>
+    <div class="signrow">
+      <div class="signbox"><b>${fmtDate()}</b>تاريخ القياس</div>
+      <div class="signbox"><b>${s.parentName || '—'}</b>اسم ولي الأمر</div>
+      <div class="signbox"><b>&nbsp;</b>اسم المعلمة</div>
+      <div class="signbox"><b>&nbsp;</b>التوقيع</div>
+    </div>
+  </div>`);
+
+  return pages;
+}
+
+function reportFooter(n){
+  return `<div class="rfoot"><span>🌷 بصمة ابنتي — تقرير قياس أولي</span><span>صفحة ${n}</span></div>`;
+}
+function ringsSVGWhite(){
+  return `<svg viewBox="0 0 120 120" fill="none">
+    <circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.55)" stroke-width="4" stroke-dasharray="6 10" stroke-linecap="round"/>
+    <circle cx="60" cy="60" r="38" stroke="rgba(255,255,255,.75)" stroke-width="6" stroke-linecap="round" stroke-dasharray="150 40"/>
+    <circle cx="60" cy="60" r="24" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="60" cy="60" r="8" fill="#fff"/>
+  </svg>`;
+}
+
+async function generatePDF(){
+  const overlay = document.getElementById('loadingOverlay');
+  const loadingText = document.getElementById('loadingText');
+  overlay.classList.add('show');
+  loadingText.textContent = 'جارٍ إعداد التقرير...';
+
+  try{
+    const pagesHtml = buildReportPages();
+    const source = document.getElementById('reportSource');
+    source.innerHTML = '';
+    const pageEls = pagesHtml.map(html=>{
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = html;
+      const p = wrapper.firstElementChild;
+      source.appendChild(p);
+      return p;
+    });
+
+    // give fonts a moment to apply
+    await new Promise(r=>setTimeout(r, 250));
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit:'pt', format:'a4', orientation:'portrait' });
+    const pageWidthPt = pdf.internal.pageSize.getWidth();
+    const pageHeightPt = pdf.internal.pageSize.getHeight();
+
+    for(let i=0; i<pageEls.length; i++){
+      loadingText.textContent = `جارٍ إعداد الصفحة ${i+1} من ${pageEls.length}...`;
+      const canvas = await html2canvas(pageEls[i], {scale:2, useCORS:true, backgroundColor:'#ffffff'});
+      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      if(i>0) pdf.addPage();
+      pdf.addImage(imgData, 'JPEG', 0, 0, pageWidthPt, pageHeightPt);
+    }
+
+    const fname = `بصمة-ابنتي-${(state.student.name||'الطالبة').replace(/\s+/g,'-')}.pdf`;
+    pdf.save(fname);
+    showToast('تم إصدار التقرير بنجاح 🌷');
+  }catch(err){
+    console.error(err);
+    showToast('حدث خطأ أثناء إعداد التقرير، حاولي مرة أخرى');
+  }finally{
+    overlay.classList.remove('show');
+  }
+}
+
+/* ============================= INIT ============================= */
+render();
+</script>
+</body>
+</html>
